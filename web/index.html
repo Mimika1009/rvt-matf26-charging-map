@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="sr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>EV punjači u Srbiji</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <h1>EV punjači u Srbiji</h1>
+      <form id="search">
+        <label for="town">Grad</label>
+        <input id="town" type="text" placeholder="npr. Beograd" value="Beograd" />
+        <button type="submit">Pretraži</button>
+        <button type="button" id="all">Cela Srbija</button>
+      </form>
+      <p id="status" role="status"></p>
+    </header>
+
+    <main id="map" aria-label="Mapa punjača u Srbiji"></main>
+
+    <footer>
+      <div class="legend" aria-label="Legenda">
+        <span><i class="dot verified"></i> Verifikovan</span>
+        <span><i class="dot unverified"></i> Nije verifikovan</span>
+        <span><i class="dot unknown"></i> Nema podatka</span>
+      </div>
+      <div>Podaci: <a href="https://openchargemap.org" target="_blank" rel="noopener">Open Charge Map</a></div>
+    </footer>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
