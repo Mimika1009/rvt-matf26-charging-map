@@ -17,13 +17,13 @@ svih punjača u Srbiji.
 
 ## Funkcionalnosti
 
-- Automatsko osvežavanje podataka na svakih sat vremena.
+- Automatsko preuzimanje i osvežavanje podataka na svakih sat vremena.
 - Pretraga punjača po gradu.
 - Podrška za latinicu i ćirilicu.
 - Normalizacija naziva gradova.
 - Interaktivna mapa sa markerima.
 - Prikaz osnovnih informacija o punjačima.
-- Prikaz broja rezultata.
+- Prikaz broja rezultata pretrage.
 
 ### Dodatne funkcionalnosti
 
@@ -59,7 +59,8 @@ Aplikacija se sastoji od dve Lambda funkcije:
 
 Za pretragu punjača po gradu koristi se DynamoDB
 operacija Query nad globalnim sekundarnim indeksom
-TownIndex. Za prikaz svih punjača koristi se Scan.
+TownIndex. Za prikaz svih punjača koristi se operacija
+Scan.
 
 Frontend aplikacije je postavljen na S3 bucket i
 komunicira sa backendom putem API Gateway-a.
@@ -75,19 +76,27 @@ komunicira sa backendom putem API Gateway-a.
 
 ### 1. Konfiguracija API ključa
 
-Kopirati `.env.example` u `.env`:
+Ukoliko `.env` fajl sa važećim API ključem već postoji
+u glavnom direktorijumu projekta, ovaj korak se može
+preskočiti.
+
+U suprotnom, potrebno je kreirati `.env` fajl:
 
 ```bash
-cp .env.example .env
+nano .env
 ```
 
-U `.env` fajl uneti sopstveni API ključ:
+U fajl upisati sledeću liniju:
 
 ```env
 OCM_API_KEY=your-api-key
 ```
 
-API ključ se čuva lokalno i nije deo repozitorijuma.
+Umesto `your-api-key` potrebno je uneti sopstveni API
+ključ dobijen registracijom aplikacije na sajtu
+[Open Charge Map](https://openchargemap.org/).
+
+API ključ se čuva lokalno i nije deo Git repozitorijuma.
 
 ### 2. Pokretanje lokalnog okruženja
 
@@ -107,14 +116,17 @@ docker compose up -d
 ./bin/npm run setup
 ```
 
-Komanda automatski izvršava deploy infrastrukture,
-početnu sinhronizaciju podataka i postavljanje
-web stranice na S3.
+Komanda automatski izvršava:
 
-Nakon izvršavanja komande, u terminalu će biti
-ispisana adresa web aplikacije.
+1. Deploy potrebne infrastrukture.
+2. Početno preuzimanje i upis podataka u DynamoDB.
+3. Postavljanje web stranice na S3 bucket.
 
-StackDeck konzola dostupna je na:
+Nakon uspešnog izvršavanja komande, u terminalu će
+biti ispisana adresa web aplikacije koju je potrebno
+otvoriti u browseru.
+
+StackDeck konzola dostupna je na adresi:
 
 http://localhost:4577
 
@@ -122,6 +134,7 @@ http://localhost:4577
 
 | Komanda | Opis |
 |---|---|
+| `docker compose up -d` | Pokretanje lokalnog okruženja |
 | `./bin/npm run deploy` | Postavljanje infrastrukture |
 | `./bin/npm run invoke -- syncChargers` | Ručna sinhronizacija podataka |
 | `./bin/npm run upload` | Postavljanje frontenda na S3 |
@@ -129,23 +142,40 @@ http://localhost:4577
 | `./bin/npm run logs -- syncChargers` | Prikaz logova sinhronizacije |
 | `docker compose down` | Zaustavljanje okruženja |
 
+Nakon zaustavljanja MiniStack okruženja pomoću
+komande `docker compose down`, potrebno je ponovo
+pokrenuti okruženje i izvršiti `./bin/npm run setup`,
+jer MiniStack podatke čuva u memoriji.
+
 ## Struktura projekta
 
-- `functions/` – Lambda funkcije i pomoćni Python moduli
-- `web/` – frontend aplikacije
-- `scripts/` – skripta za postavljanje frontenda
-- `bin/` – pomoćne skripte za izvršavanje npm komandi
-- `docs/` – dokumentacija i dijagram arhitekture
-- `serverless.yml` – definicija AWS infrastrukture
-- `docker-compose.yml` – konfiguracija lokalnog okruženja
+- `functions/` – Lambda funkcije i pomoćni Python moduli.
+- `web/` – HTML, CSS i JavaScript fajlovi frontenda.
+- `scripts/` – skripta za automatsko postavljanje frontenda.
+- `bin/` – pomoćne skripte za izvršavanje npm komandi.
+- `docs/` – dokumentacija i dijagram arhitekture.
+- `serverless.yml` – definicija AWS infrastrukture.
+- `docker-compose.yml` – konfiguracija lokalnog okruženja.
+- `package.json` – zavisnosti i npm komande.
+- `package-lock.json` – konkretne verzije zavisnosti.
+- `.gitignore` – definicija fajlova koji se ne prate kroz Git.
 
 ## Ograničenja
 
-Tačnost podataka zavisi od podataka dostupnih na
-Open Charge Map servisu. Nazivi gradova se normalizuju,
-ali se ne vrši potpuno geografsko određivanje grada
-na osnovu koordinata.
+Tačnost i potpunost podataka zavise od podataka
+dostupnih na Open Charge Map servisu.
+
+Nazivi gradova se normalizuju radi preciznije
+pretrage, ali se ne vrši potpuno geografsko
+određivanje grada na osnovu koordinata.
+
+Status nedavne verifikacije punjača ne predstavlja
+garanciju njegove trenutne dostupnosti.
 
 ## Izvor podataka
 
-[Open Charge Map](https://openchargemap.org/)
+Podaci o punjačima preuzimaju se sa servisa
+[Open Charge Map](https://openchargemap.org/).
+
+Mapa se prikazuje korišćenjem biblioteke Leaflet
+i OpenStreetMap podataka.
