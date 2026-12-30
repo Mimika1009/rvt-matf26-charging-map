@@ -17,7 +17,7 @@ svih punjača u Srbiji.
 
 ## Funkcionalnosti
 
-- Automatsko preuzimanje i osvežavanje podataka na svakih sat vremena.
+- Automatsko preuzimanje i osvežavanje podataka na svakih 5 minuta.
 - Pretraga punjača po gradu.
 - Podrška za latinicu i ćirilicu.
 - Normalizacija naziva gradova.
@@ -53,7 +53,7 @@ Aplikacija se sastoji od dve Lambda funkcije:
 
 - `syncChargers` – preuzima podatke sa Open Charge Map
   servisa i ažurira DynamoDB tabelu. Automatski se
-  izvršava na svakih sat vremena.
+  izvršava na svakih 5 minuta.
 - `getChargers` – vraća podatke iz DynamoDB baze na
   osnovu HTTP zahteva korisnika.
 
@@ -129,6 +129,27 @@ otvoriti u browseru.
 StackDeck konzola dostupna je na adresi:
 
 http://localhost:4577
+
+## API endpoint
+
+Aplikacija koristi HTTP GET endpoint `/chargers`.
+
+| Zahtev | Opis |
+|---|---|
+| `GET /chargers?town=Beograd` | Prikaz punjača u Beogradu |
+| `GET /chargers?town=Novi%20Sad` | Prikaz punjača u Novom Sadu |
+| `GET /chargers?all=true` | Prikaz svih punjača u Srbiji |
+| `GET /chargers` | HTTP 400 – nedostaje parametar za pretragu |
+
+Pretraga po gradu koristi DynamoDB Query operaciju nad
+indeksom TownIndex, dok prikaz svih punjača koristi
+Scan operaciju.
+
+Adresu API Gateway-a moguće je dobiti komandom:
+
+```bash
+./bin/npm run url
+```
 
 ## Dodatne komande
 

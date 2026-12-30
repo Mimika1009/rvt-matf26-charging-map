@@ -78,7 +78,11 @@ async function loadChargers(town) {
   status.textContent = "Učitavanje...";
   try {
     const url = new URL(API_URL.replace(/\/$/, "") + "/chargers");
-    if (town.trim()) url.searchParams.set("town", town);
+    if (town.trim()) {
+      url.searchParams.set("town", town);
+      } else {
+      url.searchParams.set("all", "true");
+    }
     const response = await fetch(url);
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const data = await response.json();

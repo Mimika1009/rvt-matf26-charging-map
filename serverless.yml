@@ -50,7 +50,7 @@ functions:
     environment:
       OCM_API_KEY: ${env:OCM_API_KEY}
     events:
-      - schedule: rate(1 hour)
+      - schedule: rate(5 minutes)
 
   getChargers:
     handler: functions/get_chargers.handler
